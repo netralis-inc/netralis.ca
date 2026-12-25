@@ -4,7 +4,6 @@ import sys
 from html import escape
 from pathlib import Path
 
-source = json.loads(Path(sys.argv[1]).read_text())
 # Language name, support title, introduction
 copy = {
     'en': ('English', 'Support',
@@ -71,18 +70,44 @@ def render(lang, page, docs, notice):
 """.replace(mail, contact)
 
 
-for lang, (_, support, intro) in copy.items():
-    data = source[lang.split('-CA')[0]]
-    privacy = data['privacy']['sections']
-    terms = data['terms']['sections']
-    docs = {
-        'support': dict(title=support, summary=intro, sections=[
-            privacy[4][:3], terms[1], terms[3], terms[2], privacy[2], privacy[6][:3]]),
-        'privacy': data['privacy'],
-        'terms': data['terms'],
-        'health': data['health'],
-    }
-    for page in docs:
-        folder = Path(url(lang, page)[1:])
-        folder.mkdir(parents=True, exist_ok=True)
-        (folder / 'index.html').write_text(render(lang, page, docs, data['words']['effectiveDate']))
+support_keys = json.loads(Path(__file__).with_name('support.json').read_text())
+
+
+def support_sections(data, language):
+    keys = support_keys[language]
+
+    def section(document, key):
+        matches = [row for row in data[document]['sections'] if row[0] == keys[key]]
+        if len(matches) != 1:
+            raise ValueError(f'{language}: expected one {key} section')
+        return matches[0]
+
+    contact_info = section('privacy', 'support')[:3]
+    if keys['warning'] not in contact_info:
+        raise ValueError(f'{language}: missing or changed support privacy warning')
+    return [contact_info, section('terms', 'trial'), section('terms', 'restore'),
+            section('terms', 'billing'), section('privacy', 'share'),
+            section('privacy', 'retention')[:3]]
+
+
+def generate(source):
+    pages = {}
+    for lang, (_, support, intro) in copy.items():
+        language = lang.split('-CA')[0]
+        data = source[language]
+        docs = {
+            'support': dict(title=support, summary=intro, sections=support_sections(data, language)),
+            'privacy': data['privacy'],
+            'terms': data['terms'],
+            'health': data['health'],
+        }
+        for page in docs:
+            path = Path(url(lang, page)[1:]) / 'index.html'
+            pages[path] = render(lang, page, docs, data['words']['effectiveDate'])
+    return pages
+
+
+if __name__ == '__main__':
+    for path, text in generate(json.loads(Path(sys.argv[1]).read_text())).items():
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(text)
