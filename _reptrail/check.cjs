@@ -29,6 +29,10 @@ async function checkNavigation(tab) {
           const box = await link.boundingBox()
           assert.ok(box.width >= 44 && box.height >= 44 && box.x >= 0 &&
             box.x + box.width <= width, label)
+          if (width === 1440 && page === 'support') {
+            await link.hover()
+            assert.equal(await link.evaluate(a => getComputedStyle(a).color), 'rgb(16, 44, 70)', label)
+          }
           const title = await link.innerText()
           // Even clicking the current page must cause a real document load.
           const [response] = await Promise.all([
@@ -106,6 +110,22 @@ async function run() {
     }
     for (const path of ['/', '/privacy.html', '/terms.html', '/styles.css', '/reptrail/docs.css']) {
       assert.equal((await context.request.get(base + path)).status(), 200)
+    }
+    // The corporate homepage uses external fonts. Keep this test offline.
+    await tab.route('**/*', route => new URL(route.request().url()).origin === base
+      ? route.continue() : route.abort())
+    for (const width of [320, 740, 768, 1050, 1051, 1440]) {
+      await tab.setViewportSize({width, height: 900})
+      await tab.goto(base + '/')
+      const health = tab.locator('footer a[href="/reptrail/health/"]')
+      assert.equal(await health.count(), 1)
+      assert.ok(await health.isVisible())
+      assert.match(await health.innerText(), /Consumer Health Data Privacy Policy/)
+      assert.ok(await tab.evaluate(() => document.documentElement.scrollWidth <= innerWidth), 'Homepage ' + width)
+      await health.click()
+      assert.equal(tab.url(), base + '/reptrail/health/')
+      assert.match(await tab.locator('h1').innerText(), /Consumer Health Data Privacy Policy/)
+      console.log('HOME', width)
     }
     console.log('PASS')
   } finally {

@@ -32,3 +32,8 @@ aside { padding: .75rem 1rem; background: var(--ice); border-left: 4px solid var
 main p { margin-top: 1rem; font-size: 1.0625rem; }
 footer { margin-top: 3rem; padding-block: 1rem; border-top: 1px solid var(--line); }
 main a, footer a { color: var(--blue); }
+
+header nav > a:hover, header nav > a:focus-visible {
+  color: var(--navy);
+  text-decoration: underline;
+}
