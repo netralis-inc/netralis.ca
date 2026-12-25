@@ -1,0 +1,56 @@
+{
+  "zh-Hans": {
+    "support": "技术支持和诊断",
+    "share": "分享和保存图片",
+    "retention": "保存期限与删除",
+    "trial": "免费试用与订阅",
+    "restore": "恢复购买与到期",
+    "billing": "扣款、取消与退款",
+    "warning": "请勿通过邮件发送健康资料或身体测量值。如需截图，请先遮挡姓名、健康信息和其他可识别身份的内容。"
+  },
+  "en": {
+    "support": "Support and diagnostics",
+    "share": "Sharing and saving images",
+    "retention": "Retention and deletion",
+    "trial": "Free trial and subscriptions",
+    "restore": "Restoring purchases and expiry",
+    "billing": "Billing, cancellation and refunds",
+    "warning": "Please do not email health details or measurements. If a screenshot is necessary, hide names, health information and other identifying details before sending it."
+  },
+  "zh-Hant": {
+    "support": "技術支援和診斷",
+    "share": "分享和儲存圖片",
+    "retention": "儲存期限與刪除",
+    "trial": "免費試用與訂閱",
+    "restore": "回復購買項目與到期",
+    "billing": "扣款、取消與退款",
+    "warning": "請勿透過電子郵件傳送健康資料或身體測量值。如需附上截圖，請先遮住姓名、健康資訊及其他可識別身分的內容。"
+  },
+  "ja": {
+    "support": "サポートと診断",
+    "share": "画像の共有と保存",
+    "retention": "保存と削除",
+    "trial": "無料体験と料金プラン",
+    "restore": "購入の復元と期限切れ",
+    "billing": "請求、解約、返金",
+    "warning": "健康情報や身体の測定値はメールで送らないでください。画面の画像が必要な場合は、氏名、健康情報など個人を特定できる情報を隠してからお送りください。"
+  },
+  "ko": {
+    "support": "고객 지원과 진단",
+    "share": "이미지 공유와 저장",
+    "retention": "보관 및 삭제",
+    "trial": "무료 체험과 구독",
+    "restore": "구입 복원과 만료",
+    "billing": "청구, 취소 및 환불",
+    "warning": "건강 정보나 신체 측정값을 이메일로 보내지 마세요. 화면 캡처가 필요하다면 이름, 건강 정보 등 개인을 식별할 수 있는 내용을 먼저 가려 주세요."
+  },
+  "fr": {
+    "support": "Assistance et diagnostics",
+    "share": "Partage et enregistrement d’images",
+    "retention": "Conservation et suppression",
+    "trial": "Essai gratuit et abonnement",
+    "restore": "Restauration et expiration",
+    "billing": "Paiement, annulation et remboursement",
+    "warning": "N’envoyez ni renseignements de santé ni mesures corporelles par courriel. Si une capture d’écran est nécessaire, masquez les noms, les données de santé et tout autre renseignement permettant de vous identifier."
+  }
+}
