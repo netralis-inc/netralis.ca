@@ -1,5 +1,5 @@
 // From site root with Playwright and Chromium installed:
-// node _reptrail/check.cjs https://preview.example.org /path/to/screenshots
+// node _reptrail/check.cjs https://127.0.0.1:8443 /path/to/screenshots
 const { chromium } = require('playwright')
 const assert = require('node:assert/strict')
 const fs = require('node:fs')
@@ -9,6 +9,45 @@ fs.mkdirSync(output, { recursive: true })
 const langs = ['en', 'fr-CA', 'zh-Hans', 'zh-Hant', 'ja', 'ko']
 const pages = ['support', 'privacy', 'terms', 'health']
 const pathFor = (lang, page) => '/reptrail/' + (lang === 'en' ? '' : lang + '/') + page + '/'
+
+async function checkNavigation(tab) {
+  for (const width of [320, 740, 768, 1050, 1051, 1440]) {
+    await tab.setViewportSize({width, height: 900})
+    for (const lang of langs) {
+      for (const page of pages) {
+        const source = pathFor(lang, page)
+        await tab.goto(base + source)
+        assert.ok(await tab.evaluate(() => document.documentElement.scrollWidth <= innerWidth),
+          `Overflow at ${width} ${source}`)
+        assert.equal(await tab.locator('nav a').count(), pages.length)
+        for (const target of pages) {
+          const path = pathFor(lang, target)
+          const link = tab.locator(`nav a[href="${path}"]`)
+          const label = `${width} ${source} -> ${path}`
+          assert.equal(tab.url(), base + source)
+          assert.ok(await link.isVisible(), label)
+          const box = await link.boundingBox()
+          assert.ok(box.width >= 44 && box.height >= 44 && box.x >= 0 &&
+            box.x + box.width <= width, label)
+          const title = await link.innerText()
+          // Even clicking the current page must cause a real document load.
+          const [response] = await Promise.all([
+            tab.waitForResponse(r => r.request().isNavigationRequest() && r.url() === base + path),
+            link.click()
+          ])
+          assert.equal(response.status(), 200, label)
+          assert.equal(tab.url(), base + path)
+          assert.equal(await tab.locator('html').getAttribute('lang'), lang)
+          assert.equal(await tab.locator('h1').innerText(), title)
+          assert.equal(await tab.locator('nav [aria-current="page"]').getAttribute('href'), path)
+          assert.ok(await tab.locator('aside').isVisible(), label)
+          console.log('CLICK', label, box.width, box.height, response.status())
+          if (target !== page) await tab.goBack()
+        }
+      }
+    }
+  }
+}
 
 async function run() {
   const browser = await chromium.launch({ executablePath: process.env.CHROME })
@@ -54,6 +93,7 @@ async function run() {
         }
       }
     }
+    await checkNavigation(tab)
     assert.deepEqual(await context.cookies(), [])
     assert.deepEqual(errors, [])
     for (const path of ['/reptrail/unknown', '/reptrail/de/privacy', '/missing-site-page']) {

@@ -15,7 +15,8 @@ header > a {
 }
 header div, nav { display: flex; flex-wrap: wrap; gap: 0 1rem; }
 header div { margin-block: .75rem; font-size: .95rem; }
-header div a, nav a {
+/* Keep document links visible above the homepage's mobile hide rules. */
+header div a, header nav > a[href] {
   display: flex;
   align-items: center;
   min-height: 44px;
